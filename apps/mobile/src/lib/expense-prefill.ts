@@ -1,8 +1,11 @@
 import { ExpenseDetail, SplitMode } from '@/domain/models/expense';
 import type { ExpenseSplitInitial } from '@/components/expense-split-editor/expense-split-editor';
 import type { ExpenseFundingInitial } from '@/components/expense-funding-editor/expense-funding-editor';
+import {splitByWeights} from "@/lib/split";
 
-function gcd(a: number, b: number): number {
+const MAX_SHARE = 100;
+
+export const gcd = (a: number, b: number): number => {
   let x = Math.abs(a);
   let y = Math.abs(b);
   while (y) {
@@ -13,9 +16,8 @@ function gcd(a: number, b: number): number {
   return x || 1;
 }
 
-function gcdMany(values: number[]): number {
-  return values.reduce((acc, value) => gcd(acc, value), values[0] ?? 1);
-}
+export const gcdMany = (values: number[]): number => values.reduce((acc, value) =>
+  gcd(acc, value), values[0] ?? 1);
 
 /** Integer percents that sum to 100, derived from stored allocation paise. */
 export function percentsFromSplitAmounts(amounts: number[], total: number): number[] {
@@ -33,11 +35,37 @@ export function percentsFromSplitAmounts(amounts: number[], total: number): numb
   return raw;
 }
 
-export function shareWeightsFromAmounts(amounts: number[]): number[] {
-  const positive = amounts.filter((amount) => amount > 0);
-  if (positive.length === 0) return amounts.map(() => 1);
-  const divisor = gcdMany(positive);
-  return amounts.map((amount) => (amount > 0 ? amount / divisor : 0));
+const sum = (amounts: number[]) => {
+  return amounts.reduce((a, b) => a + b, 0);
+}
+
+export const roundTrips = (shares: number[], amounts: number[]) => {
+  const total = sum(amounts);
+  const back = splitByWeights(total, shares); // your existing forward function
+  return back.every((v, i) => v === amounts[i]);
+}
+
+export function shareWeightsFromAmounts(amounts: number[]): number[] | null {
+  const total = sum(amounts);
+  if (total <= 0) return amounts.map(() => 1);
+
+  const positive = amounts.filter(a => a > 0);
+  const g = gcdMany(positive);
+  const exact = amounts.map(a => (a > 0 ? a / g : 0));
+
+  // 1. Exact GCD result, only if it's small and round-trips
+  if (Math.max(...exact) <= MAX_SHARE && roundTrips(exact, amounts)) return exact;
+
+  // 2. Approximate search for rounding noise (the equal-split case)
+  for (let possibleNumberOfShares = positive.length; possibleNumberOfShares <= MAX_SHARE; possibleNumberOfShares++) {
+    const s = amounts.map(a => Math.round((a * possibleNumberOfShares) / total));
+    if (s.reduce((a, b) => a + b, 0) !== possibleNumberOfShares) continue;
+    const sg = gcdMany(s);
+    const reduced = s.map(x => x / sg);
+    if (roundTrips(reduced, amounts)) return reduced;
+  }
+
+  return null; // caller falls back to exact mode with the message
 }
 
 /** Build funding editor seed from GET expense detail funding lines. */
@@ -75,13 +103,16 @@ export function splitInitialFromDetail(
   const percentInput: Record<string, number> = {};
   const sharesInput: Record<string, number> = {};
 
-  const orderedAmounts = detail.split.map((line) => line.amount);
-  const percents = percentsFromSplitAmounts(orderedAmounts, detail.amount);
-  const weights = shareWeightsFromAmounts(orderedAmounts);
+  const percents = percentsFromSplitAmounts(amounts, detail.amount);
+  const weights = shareWeightsFromAmounts(amounts);
+
+  if (weights === null) {
+    console.error(`Cannot derive share weights · Please edit manually`);
+  }
 
   detail.split.forEach((line, index) => {
     percentInput[line.memberId] = percents[index] ?? 0;
-    sharesInput[line.memberId] = weights[index] ?? 0;
+    sharesInput[line.memberId] = weights? weights[index] : 1;
   });
 
   return {
