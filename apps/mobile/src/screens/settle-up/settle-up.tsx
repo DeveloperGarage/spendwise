@@ -14,7 +14,7 @@ import { ApiError } from '@/lib/api/clients';
 import { getBalancesForGroup } from '@/lib/api/groups';
 import { getMembersForGroup } from '@/lib/api/members';
 import { saveSettlement } from '@/lib/api/settlement';
-import { groupIndian } from '@/lib/money';
+import { formatPaiseAsRupeeInput, formatRupeeDraft, rupeeDraftToPaise } from '@/lib/money';
 import { suggestionsInvolving } from '@/lib/suggestions';
 import { useMe } from '@/lib/session';
 import { createStyles } from './settle-up.styles';
@@ -36,7 +36,7 @@ export function SettleUpScreen() {
 
   const [fromMemberId, setFromMemberId] = useState('');
   const [toMemberId, setToMemberId] = useState('');
-  const [amountRupees, setAmountRupees] = useState(0);
+  const [amountText, setAmountText] = useState('₹ 0');
   const [occurredOn, setOccurredOn] = useState(todayIsoDate);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -75,11 +75,10 @@ export function SettleUpScreen() {
         const paiseRaw = params.amountPaise
           ? Number.parseInt(params.amountPaise, 10)
           : suggestion?.amount ?? 0;
-        const rupees = Number.isFinite(paiseRaw) ? Math.trunc(paiseRaw / 100) : 0;
 
         setFromMemberId(from);
         setToMemberId(to);
-        setAmountRupees(rupees > 0 ? rupees : 0);
+        setAmountText(Number.isFinite(paiseRaw) && paiseRaw > 0 ? formatPaiseAsRupeeInput(paiseRaw) : '₹ 0');
       } catch {
         if (!cancelled) setError('Could not load group details.');
       } finally {
@@ -95,7 +94,7 @@ export function SettleUpScreen() {
 
   const payeeOptions = memberOptions;
 
-  const amountPaise = amountRupees * 100;
+  const amountPaise = rupeeDraftToPaise(amountText);
   const canSave =
     !loading &&
     !!groupId &&
@@ -106,8 +105,7 @@ export function SettleUpScreen() {
     !saving;
 
   const onAmountChange = (text: string) => {
-    const digits = text.replace(/[^0-9]/g, '');
-    setAmountRupees(digits ? Number(digits) : 0);
+    setAmountText(formatRupeeDraft(text));
   };
 
   const saveAttempt = useRef<{ payload: string; key: string } | null>(null);
@@ -163,9 +161,10 @@ export function SettleUpScreen() {
             <Text style={styles.amountLabel}>AMOUNT</Text>
             <TextInput
               style={styles.amountInput}
-              value={`₹ ${groupIndian(amountRupees)}`}
+              value={amountText}
               onChangeText={onAmountChange}
-              keyboardType="number-pad"
+              keyboardType="decimal-pad"
+              inputMode="decimal"
               selectTextOnFocus
               editable={!loading}
               accessibilityLabel="Settlement amount"

@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Pressable, Text, TextInput, View} from "react-native";
 
 import {useTheme} from "@/hooks/use-theme";
-import {formatPaise} from "@/lib/money";
+import {formatPaise, paiseToRupeeDraft, rupeeDraftToPaise, sanitizeRupeeInput} from "@/lib/money";
 import {splitByWeights, splitEqually} from "@/lib/split";
 import {percentTotal, splitInputsValid} from "@/lib/split-validation";
 import {Member} from "@/domain/models/members";
@@ -50,6 +50,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
   const [mode, setMode] = useState<SplitMode>('equal');
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [exactInput, setExactInput] = useState<Record<string, number>>({});
+  const [exactDrafts, setExactDrafts] = useState<Record<string, string>>({});
   const [sharesInput, setSharesInput] = useState<Record<string, number>>({});
   const [percentInput, setPercentInput] = useState<Record<string, number>>({});
   const [percentTouched, setPercentTouched] = useState(false);
@@ -152,9 +153,14 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
           <TextInput
             style={styles.editInput}
             editable={!readOnly}
-            value={exactInput[member.id] ? String(exactInput[member.id] / 100) : ''}
-            onChangeText={(text) => setMemberInput(setExactInput, member.id, text, 100)}
-            keyboardType="number-pad"
+            value={exactDrafts[member.id] ?? paiseToRupeeDraft(exactInput[member.id] ?? 0)}
+            onChangeText={(text) => {
+              const clean = sanitizeRupeeInput(text);
+              setExactDrafts((prev) => ({...prev, [member.id]: clean}));
+              setExactInput((prev) => ({...prev, [member.id]: rupeeDraftToPaise(clean)}));
+            }}
+            keyboardType="decimal-pad"
+            inputMode="decimal"
             placeholder="0"
             placeholderTextColor={theme.textSecondary}
             accessibilityLabel={`Exact amount for ${member.displayName}`}

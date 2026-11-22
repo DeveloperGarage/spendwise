@@ -26,7 +26,7 @@ import {
   FundingValue,
 } from '@/components/expense-funding-editor';
 import { getMembersForGroup } from '@/lib/api/members';
-import { groupIndian } from '@/lib/money';
+import { formatPaiseAsRupeeInput, formatRupeeDraft, rupeeDraftToPaise } from '@/lib/money';
 import { useMe } from '@/lib/session';
 import { createStyles } from '../add-expense/add-expense.styles';
 
@@ -51,7 +51,8 @@ export function EditExpenseScreen() {
   const [fundingInitial, setFundingInitial] = useState<ExpenseFundingInitial | undefined>();
   const [funding, setFunding] = useState<FundingValue>({ fundingLines: [], inputsValid: false });
 
-  const [amount, setAmount] = useState(0);
+  const [amountText, setAmountText] = useState('₹ 0');
+  const amount = rupeeDraftToPaise(amountText);
   const [description, setDescription] = useState('');
   const [occurredOn, setOccurredOn] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -87,7 +88,7 @@ export function EditExpenseScreen() {
   const applyDetail = (detail: Awaited<ReturnType<typeof getExpenseById>>, members: Member[]) => {
     setVersion(detail.version);
     setVoided(detail.voided);
-    setAmount(detail.amount);
+    setAmountText(formatPaiseAsRupeeInput(detail.amount));
     setDescription(detail.note);
     setOccurredOn(detail.occurredOn);
     setCategoryId(detail.categoryId);
@@ -130,8 +131,7 @@ export function EditExpenseScreen() {
 
   const onAmountChange = (text: string) => {
     if (voided) return;
-    const digits = text.replace(/[^0-9]/g, '');
-    setAmount(digits ? Number(digits) * 100 : 0);
+    setAmountText(formatRupeeDraft(text));
   };
 
   const buildPayload = (): PutExpense => ({
@@ -224,9 +224,10 @@ export function EditExpenseScreen() {
             <TextInput
               style={styles.amountInput}
               editable={!voided}
-              value={`₹ ${groupIndian(amount / 100)}`}
+              value={amountText}
               onChangeText={onAmountChange}
-              keyboardType="number-pad"
+              keyboardType="decimal-pad"
+              inputMode="decimal"
               selectTextOnFocus
               accessibilityLabel="Expense amount"
             />

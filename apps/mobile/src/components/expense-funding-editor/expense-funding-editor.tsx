@@ -4,7 +4,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { SplitLine } from '@/domain/models/expense';
 import { Member } from '@/domain/models/members';
 import { useTheme } from '@/hooks/use-theme';
-import { formatPaise } from '@/lib/money';
+import { formatPaise, paiseToRupeeDraft, rupeeDraftToPaise, sanitizeRupeeInput } from '@/lib/money';
 import { createStyles } from './expense-funding-editor.styles';
 
 export type FundingValue = {
@@ -47,6 +47,7 @@ export function ExpenseFundingEditor({
     if (defaultMemberId && total > 0) return { [defaultMemberId]: total };
     return {};
   });
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const initialKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -68,6 +69,12 @@ export function ExpenseFundingEditor({
     const only = selectedMembers[0];
     if (only && (amounts[only.id] ?? 0) !== total) {
       setAmounts((prev) => ({ ...prev, [only.id]: total }));
+      setDrafts((prev) => {
+        if (!(only.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[only.id];
+        return next;
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total, selectedMembers.length]);
@@ -108,6 +115,7 @@ export function ExpenseFundingEditor({
       const nextIds = Object.keys(next).filter((id) => next[id]);
       const nextCount = nextIds.length;
 
+      setDrafts({});
       setAmounts((amountPrev) => {
         if (nextCount === 0) return {};
         if (nextCount === 1) {
@@ -131,8 +139,9 @@ export function ExpenseFundingEditor({
   };
 
   const onAmountText = (memberId: string, text: string) => {
-    const digits = text.replace(/[^0-9]/g, '');
-    setAmounts((prev) => ({ ...prev, [memberId]: digits ? Number(digits) * 100 : 0 }));
+    const clean = sanitizeRupeeInput(text);
+    setDrafts((prev) => ({ ...prev, [memberId]: clean }));
+    setAmounts((prev) => ({ ...prev, [memberId]: rupeeDraftToPaise(clean) }));
   };
 
   const pickerLabel =
@@ -197,9 +206,10 @@ export function ExpenseFundingEditor({
                 <TextInput
                   style={styles.editInput}
                   editable={!readOnly}
-                  value={amounts[member.id] ? String(amounts[member.id] / 100) : ''}
+                  value={drafts[member.id] ?? paiseToRupeeDraft(amounts[member.id] ?? 0)}
                   onChangeText={(text) => onAmountText(member.id, text)}
-                  keyboardType="number-pad"
+                  keyboardType="decimal-pad"
+                  inputMode="decimal"
                   placeholder="0"
                   placeholderTextColor={theme.textSecondary}
                   accessibilityLabel={`Amount paid by ${member.displayName}`}

@@ -7,7 +7,7 @@ import {DateField, todayIsoDate} from '@/components/date-field';
 import {Dropdown} from '@/components/dropdown';
 import {TextButton} from '@/components/text-button';
 import {useTheme} from '@/hooks/use-theme';
-import {groupIndian} from '@/lib/money';
+import {formatRupeeDraft, rupeeDraftToPaise} from '@/lib/money';
 import {createStyles} from './add-expense.styles';
 import {PageHeader, SafeArea, ScreenContainer, TextField} from "@/custom-elements";
 import {saveExpense} from "@/lib/api/expense";
@@ -33,9 +33,10 @@ export function AddExpenseScreen() {
   const [groups, setGroups] = useState<Groups>([]);
 
   const [selectedGroupId, setSelectedGroupId] = useState(groupId);
-  // Money is integer paise on the wire (docs/api.md): ₹1,200.00 is 120000.
-  // The input accepts whole rupees; everything downstream is paise.
-  const [amount, setAmount] = useState(0);
+  // Money is integer paise on the wire (docs/api.md): ₹1,200.50 is 120050.
+  // The field keeps up to two decimal places; the stored amount is paise.
+  const [amountText, setAmountText] = useState('₹ 0');
+  const amount = rupeeDraftToPaise(amountText);
   const [description, setDescription] = useState("");
   const [occurredOn, setOccurredOn] = useState(todayIsoDate);
   const [funding, setFunding] = useState<FundingValue>({fundingLines: [], inputsValid: false});
@@ -72,8 +73,7 @@ export function AddExpenseScreen() {
     splitTotal === amount;
 
   const onAmountChange = (text: string) => {
-    const digits = text.replace(/[^0-9]/g, '');
-    setAmount(digits ? Number(digits) * 100 : 0);
+    setAmountText(formatRupeeDraft(text));
   };
 
   const onGroupSelect = (groupId: string) => {
@@ -148,9 +148,10 @@ export function AddExpenseScreen() {
             <Text style={styles.amountLabel}>AMOUNT</Text>
             <TextInput
               style={styles.amountInput}
-              value={`₹ ${groupIndian(amount / 100)}`}
+              value={amountText}
               onChangeText={onAmountChange}
-              keyboardType="number-pad"
+              keyboardType="decimal-pad"
+              inputMode="decimal"
               selectTextOnFocus
               accessibilityLabel="Expense amount"
             />
