@@ -93,3 +93,7 @@ export const signedFormatPaise = (paise: number): string => {
   const amount = formatPaise(paise);
   return `${sign} ${amount}`;
 }
+
+/** Parse free-form text into a non-negative whole number, ignoring non-digits. */
+export const parseWholeNumber = (text: string): number =>
+  Number(text.replace(/[^0-9]/g, '')) || 0;

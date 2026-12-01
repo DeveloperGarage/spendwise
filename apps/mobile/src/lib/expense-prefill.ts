@@ -1,5 +1,4 @@
-import { ExpenseDetail, SplitMode } from '@/domain/models/expense';
-import type { ExpenseSplitInitial } from '@/components/expense-split-editor/expense-split-editor';
+import { ExpenseDetail, ExpenseSplitInitial, SplitMode } from '@/domain/models/expense';
 import type { ExpenseFundingInitial } from '@/components/expense-funding-editor/expense-funding-editor';
 import {splitByWeights} from "@/lib/split";
 
@@ -41,7 +40,7 @@ const sum = (amounts: number[]) => {
 
 export const roundTrips = (shares: number[], amounts: number[]) => {
   const total = sum(amounts);
-  const back = splitByWeights(total, shares); // your existing forward function
+  const back = splitByWeights(total, shares);
   return back.every((v, i) => v === amounts[i]);
 }
 
@@ -92,34 +91,11 @@ export function splitInitialFromDetail(
     selected[id] = splitIds.has(id);
   }
 
-  const mode = detail.splitMode as SplitMode;
-  const amounts = detail.split.map((line) => line.amount);
-  const byMember: Record<string, number> = {};
+  const amounts: Record<string, number> = {};
   detail.split.forEach((line) => {
-    byMember[line.memberId] = line.amount;
+    amounts[line.memberId] = line.amount;
   });
 
-  const exactInput: Record<string, number> = { ...byMember };
-  const percentInput: Record<string, number> = {};
-  const sharesInput: Record<string, number> = {};
-
-  const percents = percentsFromSplitAmounts(amounts, detail.amount);
-  const weights = shareWeightsFromAmounts(amounts);
-
-  if (weights === null) {
-    console.error(`Cannot derive share weights · Please edit manually`);
-  }
-
-  detail.split.forEach((line, index) => {
-    percentInput[line.memberId] = percents[index] ?? 0;
-    sharesInput[line.memberId] = weights? weights[index] : 1;
-  });
-
-  return {
-    mode,
-    selected,
-    exactInput,
-    percentInput,
-    sharesInput,
-  };
+  // Mode-specific inputs are derived by the editor when that mode is shown.
+  return { mode: detail.splitMode as SplitMode, selected, amounts };
 }

@@ -1,4 +1,4 @@
-import {Member} from "@/domain/models/members";
+import {Member, MemberValues} from "@/domain/models/members";
 
 type FundingLine = {
   memberId: Member["id"];
@@ -12,6 +12,14 @@ export type SplitLine = {
 
 /** The split modes the API accepts (see apps/api/src/expenses/parse-body.ts). */
 export type SplitMode = "equal" | "exact" | "percentage" | "shares";
+
+/** Saved split used to seed the split editor in the edit flow. */
+export type ExpenseSplitInitial = {
+  mode: SplitMode;
+  selected: Record<Member["id"], boolean>;
+  /** Resolved amount per participant, in paise. */
+  amounts: MemberValues;
+};
 
 export type PostExpense = {
   note: string,

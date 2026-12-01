@@ -2,31 +2,19 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Pressable, Text, TextInput, View} from "react-native";
 
 import {useTheme} from "@/hooks/use-theme";
-import {formatPaise, paiseToRupeeDraft, rupeeDraftToPaise, sanitizeRupeeInput} from "@/lib/money";
-import {splitByWeights, splitEqually} from "@/lib/split";
+import {formatPaise, paiseToRupeeDraft, parseWholeNumber, rupeeDraftToPaise, sanitizeRupeeInput} from "@/lib/money";
+import {byMember, splitByWeights, splitEqually} from "@/lib/split";
 import {percentTotal, splitInputsValid} from "@/lib/split-validation";
-import {Member} from "@/domain/models/members";
-import {SplitMode, SplitValue} from "@/domain/models/expense";
+import {percentsFromSplitAmounts, shareWeightsFromAmounts} from "@/lib/expense-prefill";
+import {Member, MemberValues} from "@/domain/models/members";
+import {ExpenseSplitInitial, SplitMode, SplitValue} from "@/domain/models/expense";
 import {createStyles} from "./expense-split-editor.styles";
 
-export type ExpenseSplitInitial = {
-  mode: SplitMode;
-  selected: Record<string, boolean>;
-  exactInput?: Record<string, number>;
-  percentInput?: Record<string, number>;
-  sharesInput?: Record<string, number>;
-};
-
 type ExpenseSplitEditorProps = {
-  /** The roster the expense can be split across (group members, or just you). */
   members: Member[];
-  /** The expense total, in the same integer unit as the shares it emits. */
   total: number;
-  /** Emits the resolved split (chosen mode + per-participant amounts). */
   onChange: (value: SplitValue) => void;
-  /** When set (e.g. edit expense), seeds mode and per-member inputs once. */
   initial?: ExpenseSplitInitial;
-  /** Voided expenses: show values but block interaction. */
   readOnly?: boolean;
 };
 
@@ -37,11 +25,13 @@ const SPLIT_MODES: { key: SplitMode; label: string }[] = [
   {key: 'percentage', label: '%'},
 ];
 
+const SHARES_ERROR = "These amounts can't be expressed as shares. Enter the shares manually.";
+
 /**
- * ExpenseSplitEditor — a self-contained "split field". It owns everything about
- * *how* an expense is distributed (mode, who participates, and each
- * participant's input) and publishes only the resolved result upward via
- * `onChange`. The parent supplies the roster + total and stores the result.
+ * Lets the user choose how an expense is split and publishes the resolved
+ * amounts via `onChange`. Starts on "Equally"; in the edit flow it starts on
+ * the saved mode with only that mode's inputs filled. Switching mode fills the
+ * new mode's inputs from the current split.
  */
 export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}: ExpenseSplitEditorProps) {
   const theme = useTheme();
@@ -49,97 +39,104 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
 
   const [mode, setMode] = useState<SplitMode>('equal');
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [exactInput, setExactInput] = useState<Record<string, number>>({});
+  const [exactInput, setExactInput] = useState<MemberValues>({});
   const [exactDrafts, setExactDrafts] = useState<Record<string, string>>({});
-  const [sharesInput, setSharesInput] = useState<Record<string, number>>({});
-  const [percentInput, setPercentInput] = useState<Record<string, number>>({});
-  const [percentTouched, setPercentTouched] = useState(false);
-  const initialKeyRef = useRef<string | null>(null);
+  const [percentInput, setPercentInput] = useState<MemberValues>({});
+  const [sharesInput, setSharesInput] = useState<MemberValues>({});
+  const [sharesError, setSharesError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!initial) return;
-    const key = `${initial.mode}:${JSON.stringify(initial.selected)}`;
-    if (initialKeyRef.current === key) return;
-    initialKeyRef.current = key;
-    setMode(initial.mode);
-    setSelected(initial.selected);
-    if (initial.exactInput) setExactInput(initial.exactInput);
-    if (initial.percentInput) setPercentInput(initial.percentInput);
-    if (initial.sharesInput) setSharesInput(initial.sharesInput);
-    setPercentTouched(false);
-  }, [initial]);
+  const [loadedInitial, setLoadedInitial] = useState<ExpenseSplitInitial>();
+
+  const fillInputsFor = (target: SplitMode, amountsById: MemberValues) => {
+    const ids = Object.keys(amountsById);
+    const amounts = ids.map((id) => amountsById[id]);
+
+    if (target === 'exact') {
+      setExactInput({...amountsById});
+      setExactDrafts({});
+    } else if (target === 'percentage') {
+      const sum = amounts.reduce((acc, amount) => acc + amount, 0);
+      setPercentInput(byMember(ids, percentsFromSplitAmounts(amounts, sum)));
+    } else if (target === 'shares') {
+      const shares = shareWeightsFromAmounts(amounts);
+      setSharesInput(shares ? byMember(ids, shares) : {});
+      setSharesError(shares ? null : SHARES_ERROR);
+    }
+  };
 
   const isSelected = (memberId: string) => selected[memberId] ?? true;
 
-  // Resolved split: participants + their integer shares. Derived, never stored.
+  const participantIds = members.filter((member) => isSelected(member.id)).map((member) => member.id);
+
+
   const value = useMemo<SplitValue>(() => {
-    const participants = members.filter((member) => isSelected(member.id));
-    const participantIds = participants.map((member) => member.id);
+    const ids = members.filter((member) => selected[member.id] ?? true).map((member) => member.id);
 
     let amounts: number[];
-    if (mode === 'exact') {
-      amounts = participants.map((member) => exactInput[member.id] ?? 0);
-    } else if (mode === 'percentage') {
-      amounts = splitByWeights(total, participants.map((member) => percentInput[member.id] ?? 0));
-    } else if (mode === 'shares') {
-      amounts = splitByWeights(total, participants.map((member) => sharesInput[member.id] ?? 0));
-    } else {
-      amounts = splitEqually(total, participants.length);
+    switch (mode) {
+      case 'exact':
+        amounts = ids.map((id) => exactInput[id] ?? 0);
+        break;
+      case 'percentage':
+        amounts = splitByWeights(total, ids.map((id) => percentInput[id] ?? 0));
+        break;
+      case 'shares':
+        amounts = splitByWeights(total, ids.map((id) => sharesInput[id] ?? 0));
+        break;
+      default:
+        amounts = splitEqually(total, ids.length);
     }
 
     return {
       splitMode: mode,
-      split: participants.map((member, index) => ({
-        memberId: member.id,
-        amount: amounts[index] ?? 0,
-      })),
-      inputsValid: splitInputsValid(mode, participantIds, percentInput, sharesInput),
+      split: ids.map((memberId, index) => ({memberId, amount: amounts[index] ?? 0})),
+      inputsValid: splitInputsValid(mode, ids, percentInput, sharesInput),
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [members, selected, mode, total, exactInput, percentInput, sharesInput]);
 
-  // Publish the resolved value upward whenever it actually changes. Kept in a
-  // ref so a non-memoised `onChange` can't retrigger the effect.
+  const percentSum = percentTotal(participantIds, percentInput);
+  const shareById: MemberValues = Object.fromEntries(value.split.map((line) => [line.memberId, line.amount]));
   const onChangeRef = useRef(onChange);
+
+  if (initial && initial !== loadedInitial) {
+    setLoadedInitial(initial);
+    setMode(initial.mode);
+    setSelected(initial.selected);
+    fillInputsFor(initial.mode, initial.amounts);
+  }
+
+  const changeMode = (next: SplitMode) => {
+    if (readOnly || next === mode) return;
+    fillInputsFor(next, shareById);
+    setMode(next);
+  };
+
+  const toggleMember = (memberId: string) => {
+    setSelected((prev) => ({...prev, [memberId]: !(prev[memberId] ?? true)}));
+  };
+
+  const setExact = (memberId: string, text: string) => {
+    const clean = sanitizeRupeeInput(text);
+    setExactDrafts((prev) => ({...prev, [memberId]: clean}));
+    setExactInput((prev) => ({...prev, [memberId]: rupeeDraftToPaise(clean)}));
+  };
+
+  const setPercent = (memberId: string, text: string) => {
+    setPercentInput((prev) => ({...prev, [memberId]: parseWholeNumber(text)}));
+  };
+
+  const setShares = (memberId: string, text: string) => {
+    setSharesInput((prev) => ({...prev, [memberId]: parseWholeNumber(text)}));
+    setSharesError(null);
+  };
+
+
   useEffect(() => {
     onChangeRef.current = onChange;
   });
   useEffect(() => {
     onChangeRef.current(value);
   }, [value]);
-
-  const shareById = useMemo(() => {
-    const map: Record<string, number> = {};
-    value.split.forEach((line) => {
-      map[line.memberId] = line.amount;
-    });
-    return map;
-  }, [value]);
-
-  const participantIds = useMemo(
-    () => members.filter((member) => isSelected(member.id)).map((member) => member.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [members, selected],
-  );
-
-  const percentSum = useMemo(
-    () => percentTotal(participantIds, percentInput),
-    [participantIds, percentInput],
-  );
-
-  const toggleMember = (memberId: string) => {
-    setSelected((prev) => ({...prev, [memberId]: !(prev[memberId] ?? true)}));
-  };
-
-  const setMemberInput = (
-    setter: React.Dispatch<React.SetStateAction<Record<string, number>>>,
-    memberId: string,
-    text: string,
-    scale = 1,
-  ) => {
-    const digits = text.replace(/[^0-9]/g, '');
-    setter((prev) => ({...prev, [memberId]: digits ? Number(digits) * scale : 0}));
-  };
 
   const renderShareControl = (member: Member) => {
     if (!isSelected(member.id)) {
@@ -154,11 +151,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
             style={styles.editInput}
             editable={!readOnly}
             value={exactDrafts[member.id] ?? paiseToRupeeDraft(exactInput[member.id] ?? 0)}
-            onChangeText={(text) => {
-              const clean = sanitizeRupeeInput(text);
-              setExactDrafts((prev) => ({...prev, [member.id]: clean}));
-              setExactInput((prev) => ({...prev, [member.id]: rupeeDraftToPaise(clean)}));
-            }}
+            onChangeText={(text) => setExact(member.id, text)}
             keyboardType="decimal-pad"
             inputMode="decimal"
             placeholder="0"
@@ -176,7 +169,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
             style={styles.editInput}
             editable={!readOnly}
             value={sharesInput[member.id] ? String(sharesInput[member.id]) : ''}
-            onChangeText={(text) => setMemberInput(setSharesInput, member.id, text)}
+            onChangeText={(text) => setShares(member.id, text)}
             keyboardType="number-pad"
             placeholder="0"
             placeholderTextColor={theme.textSecondary}
@@ -195,10 +188,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
             style={styles.editInput}
             editable={!readOnly}
             value={percentInput[member.id] ? String(percentInput[member.id]) : ''}
-            onChangeText={(text) => {
-              setPercentTouched(true);
-              setMemberInput(setPercentInput, member.id, text);
-            }}
+            onChangeText={(text) => setPercent(member.id, text)}
             keyboardType="number-pad"
             placeholder="0"
             placeholderTextColor={theme.textSecondary}
@@ -218,9 +208,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
     );
   };
 
-  const percentHintInvalid = mode === 'percentage' && percentTouched && percentSum !== 100;
-
-  return (
+    return (
     <View>
       <Text style={styles.sectionLabel}>SPLIT</Text>
       <View style={styles.segmentGroup}>
@@ -229,7 +217,7 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
           return (
             <Pressable
               key={item.key}
-              onPress={() => !readOnly && setMode(item.key)}
+              onPress={() => changeMode(item.key)}
               disabled={readOnly}
               accessibilityRole="button"
               accessibilityState={{selected: active}}
@@ -268,10 +256,13 @@ export function ExpenseSplitEditor({members, total, onChange, initial, readOnly}
           <Text
             style={[
               styles.totalsHint,
-              percentHintInvalid && styles.totalsHintError,
+              percentSum !== 100 && styles.totalsHintError,
             ]}>
             Total: {percentSum}% (must be 100%)
           </Text>
+        ) : null}
+        {mode === 'shares' && sharesError ? (
+          <Text style={[styles.totalsHint, styles.totalsHintError]}>{sharesError}</Text>
         ) : null}
       </View>
     </View>

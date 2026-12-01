@@ -4,6 +4,8 @@
  * (e.g. paise) to avoid floating-point rounding errors on money.
  */
 
+import {MemberValues} from "@/domain/models/members";
+
 /**
  * Splits `total` as evenly as possible across `participantCount` people.
  *
@@ -54,4 +56,9 @@ export function splitByWeights(total: number, weights: number[]): number[] {
   }
 
   return shares;
+}
+
+/** Map per-member values back onto member ids (by position). */
+export function byMember(ids: string[], values: number[]): MemberValues {
+  return Object.fromEntries(ids.map((id, index) => [id, values[index] ?? 0]));
 }

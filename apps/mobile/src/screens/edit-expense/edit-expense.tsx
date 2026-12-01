@@ -6,13 +6,10 @@ import { Button } from '@/components/button';
 import { DateField } from '@/components/date-field';
 import { Dropdown } from '@/components/dropdown';
 import { TextButton } from '@/components/text-button';
-import {
-  ExpenseSplitEditor,
-  ExpenseSplitInitial,
-} from '@/components/expense-split-editor/expense-split-editor';
+import { ExpenseSplitEditor } from '@/components/expense-split-editor/expense-split-editor';
 import { PageHeader, SafeArea, ScreenContainer, TextField } from '@/custom-elements';
 import { Category } from '@/domain/models/category';
-import { PutExpense, SplitValue } from '@/domain/models/expense';
+import { ExpenseSplitInitial, PutExpense, SplitValue } from '@/domain/models/expense';
 import { Member } from '@/domain/models/members';
 import { useTheme } from '@/hooks/use-theme';
 import { useGoBack } from '@/hooks/use-go-back';
