@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { percentTotal, splitInputsValid } from './split-validation';
+import { percentTotal, splitInputsValid } from '@/lib/split-validation';
 
 describe('splitInputsValid', () => {
   const participants = ['a', 'b'];

@@ -19,7 +19,7 @@ export const gcdMany = (values: number[]): number => values.reduce((acc, value) 
   gcd(acc, value), values[0] ?? 1);
 
 /** Integer percents that sum to 100, derived from stored allocation paise. */
-export function percentsFromSplitAmounts(amounts: number[], total: number): number[] {
+export const percentsFromSplitAmounts = (amounts: number[], total: number): number[] => {
   if (total <= 0 || amounts.length === 0) return amounts.map(() => 0);
   const raw = amounts.map((amount) => Math.floor((amount * 100) / total));
   const sum = raw.reduce((part, value) => part + value, 0);
@@ -32,7 +32,7 @@ export function percentsFromSplitAmounts(amounts: number[], total: number): numb
     raw[best] += gap;
   }
   return raw;
-}
+};
 
 const sum = (amounts: number[]) => {
   return amounts.reduce((a, b) => a + b, 0);
@@ -44,7 +44,7 @@ export const roundTrips = (shares: number[], amounts: number[]) => {
   return back.every((v, i) => v === amounts[i]);
 }
 
-export function shareWeightsFromAmounts(amounts: number[]): number[] | null {
+export const shareWeightsFromAmounts = (amounts: number[]): number[] | null => {
   const total = sum(amounts);
   if (total <= 0) return amounts.map(() => 1);
 
@@ -63,11 +63,11 @@ export function shareWeightsFromAmounts(amounts: number[]): number[] | null {
   }
 
   return null;
-}
+};
 
-export function fundingInitialFromDetail(
+export const fundingInitialFromDetail = (
   fundingLines: ExpenseDetail['fundingLines'],
-): ExpenseFundingInitial {
+): ExpenseFundingInitial => {
   const selected: Record<string, boolean> = {};
   const amounts: Record<string, number> = {};
   for (const line of fundingLines) {
@@ -75,12 +75,12 @@ export function fundingInitialFromDetail(
     amounts[line.memberId] = line.amount;
   }
   return { selected, amounts };
-}
+};
 
-export function splitInitialFromDetail(
+export const splitInitialFromDetail = (
   detail: ExpenseDetail,
   rosterMemberIds: string[],
-): ExpenseSplitInitial {
+): ExpenseSplitInitial => {
   const splitIds = new Set(detail.split.map((line) => line.memberId));
   const selected: Record<string, boolean> = {};
   for (const id of rosterMemberIds) {
@@ -93,4 +93,4 @@ export function splitInitialFromDetail(
   });
 
   return { mode: detail.splitMode as SplitMode, selected, amounts };
-}
+};

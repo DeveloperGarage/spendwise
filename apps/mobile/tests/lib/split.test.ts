@@ -1,6 +1,21 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { splitByWeights, splitEqually } from './split';
+import { byMember, splitByWeights, splitEqually } from '@/lib/split';
+
+describe('byMember', () => {
+  it('maps values onto member ids by position', () => {
+    expect(byMember(['a', 'b', 'c'], [100, 200, 300])).toEqual({ a: 100, b: 200, c: 300 });
+  });
+
+  it('defaults missing values to 0', () => {
+    expect(byMember(['a', 'b'], [100])).toEqual({ a: 100, b: 0 });
+  });
+
+  it('ignores extra values and handles no ids', () => {
+    expect(byMember(['a'], [100, 200])).toEqual({ a: 100 });
+    expect(byMember([], [100])).toEqual({});
+  });
+});
 
 describe('splitEqually', () => {
   it('divides an evenly divisible total into identical shares', () => {

@@ -1,20 +1,23 @@
 import { ActivityItem } from '@/domain/models/activity';
 import { formatPaise } from '@/lib/money';
 
-function snapshotString(snapshot: Record<string, unknown>, key: string): string {
+const UNKNOWN_CATEGORY = 'UNKNOWN CATEGORY';
+const UNKNOWN_AMOUNT = 'UNKNOWN AMOUNT';
+
+const snapshotString = (snapshot: Record<string, unknown>, key: string): string => {
   const value = snapshot[key];
   return typeof value === 'string' ? value.trim() : '';
-}
+};
 
-function snapshotAmount(snapshot: Record<string, unknown>): number | null {
+const snapshotAmount = (snapshot: Record<string, unknown>): number | null => {
   const value = snapshot.amount;
   return typeof value === 'number' && Number.isInteger(value) ? value : null;
-}
+};
 
-function expenseLabel(snapshot: Record<string, unknown>): string {
+const expenseLabel = (snapshot: Record<string, unknown>): string => {
   const note = snapshotString(snapshot, 'note');
-  return note || 'an expense';
-}
+  return note || UNKNOWN_CATEGORY;
+};
 
 export function formatActivityAt(iso: string): string {
   const date = new Date(iso);
@@ -32,7 +35,7 @@ export function describeActivityLine(item: ActivityItem): { title: string; subti
   if (item.kind === 'expense') {
     const label = expenseLabel(item.snapshot);
     if (item.action === 'created') {
-      const amountPart = amount !== null ? ` · ${formatPaise(amount)}` : '';
+      const amountPart = amount !== null ? ` · ${formatPaise(amount)}` : ` · ${UNKNOWN_AMOUNT}`;
       return { title: `${who} added expense ${label}${amountPart}` };
     }
     if (item.action === 'edited') {
@@ -44,7 +47,7 @@ export function describeActivityLine(item: ActivityItem): { title: string; subti
   }
 
   if (item.kind === 'settlement') {
-    const amountPart = amount !== null ? ` · ${formatPaise(amount)}` : '';
+    const amountPart = amount !== null ? ` · ${formatPaise(amount)}` : ` · ${UNKNOWN_AMOUNT}`;
     if (item.action === 'created') {
       return { title: `${who} recorded a payment${amountPart}` };
     }

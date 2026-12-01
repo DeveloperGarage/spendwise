@@ -2,13 +2,14 @@ import {describe, expect, it, jest} from '@jest/globals';
 
 import {ExpenseDetail} from '@/domain/models/expense';
 import {
+  fundingInitialFromDetail,
   gcd,
   gcdMany,
   percentsFromSplitAmounts,
   roundTrips,
   shareWeightsFromAmounts,
   splitInitialFromDetail,
-} from './expense-prefill';
+} from '@/lib/expense-prefill';
 
 describe("expense-prefill", () => {
 
@@ -25,6 +26,7 @@ describe("expense-prefill", () => {
 
     it('should return the GCD of the provided list of numbers', () => {
       expect(gcdMany([12, 18, 24])).toBe(6);
+      expect(gcdMany([])).toBe(1);
     });
   });
 
@@ -32,6 +34,16 @@ describe("expense-prefill", () => {
     it('derives percents that sum to 100', () => {
       expect(percentsFromSplitAmounts([500, 300, 200], 1000)).toEqual([50, 30, 20]);
       expect(percentsFromSplitAmounts([334, 333, 333], 1000).reduce((a, b) => a + b, 0)).toBe(100);
+    });
+
+    it('gives the rounding gap to the largest amount', () => {
+      expect(percentsFromSplitAmounts([1, 2, 0], 3)).toEqual([33, 67, 0]);
+      expect(percentsFromSplitAmounts([1, 1, 1], 3)).toEqual([34, 33, 33]);
+    });
+
+    it('returns zeros when the total is not positive or there are no amounts', () => {
+      expect(percentsFromSplitAmounts([100, 200], 0)).toEqual([0, 0]);
+      expect(percentsFromSplitAmounts([], 100)).toEqual([]);
     });
   });
 
@@ -54,6 +66,18 @@ describe("expense-prefill", () => {
 
     it('should return null for amounts that cannot be represented as integer share weights', () => {
       expect(shareWeightsFromAmounts([600, 301, 200])).toBeNull();
+    });
+
+    it('should give every member one share when the total is not positive', () => {
+      expect(shareWeightsFromAmounts([0, 0])).toEqual([1, 1]);
+    });
+
+    it('should keep zero amounts as zero shares', () => {
+      expect(shareWeightsFromAmounts([600, 0, 300])).toEqual([2, 0, 1]);
+    });
+
+    it('should search for a small share count when exact weights exceed the maximum', () => {
+      expect(shareWeightsFromAmounts([3334, 3333, 3333])).toEqual([1, 1, 1]);
     });
   });
 
@@ -91,5 +115,23 @@ describe("expense-prefill", () => {
       spy.mockRestore();
     });
   });
+
+  describe('fundingInitialFromDetail', () => {
+    it('should return the selected members and their amounts', () => {
+      const fundingLines = [
+        { memberId: 'a', amount: 500 },
+        { memberId: 'b', amount: 300 },
+      ];
+      const result = fundingInitialFromDetail(fundingLines);
+      expect(result).toEqual({
+        selected: { a: true, b: true },
+        amounts: { a: 500, b: 300 },
+      });
+    });
+
+    it('should return empty selection and amounts when there are no funding lines', () => {
+      expect(fundingInitialFromDetail([])).toEqual({ selected: {}, amounts: {} });
+    });
+  })
 
 });

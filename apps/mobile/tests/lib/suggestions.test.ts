@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { suggestionsInvolving } from './suggestions';
+import { suggestionsInvolving } from '@/lib/suggestions';
 
 const suggestions = [
   { fromMemberId: 'anil', toMemberId: 'priya', amount: 40000 },
