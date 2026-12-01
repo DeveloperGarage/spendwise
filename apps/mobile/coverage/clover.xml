@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1796149357362" clover="3.2.0">
+  <project timestamp="1796149357362" name="All files">
+    <metrics statements="203" coveredstatements="202" conditionals="150" coveredconditionals="137" methods="59" coveredmethods="59" elements="412" coveredelements="398" complexity="0" loc="203" ncloc="203" packages="1" files="10" classes="10"/>
+    <file name="activity-line.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/activity-line.ts">
+      <metrics statements="37" coveredstatements="37" conditionals="32" coveredconditionals="30" methods="5" coveredmethods="5"/>
+      <line num="4" count="1" type="stmt"/>
+      <line num="5" count="1" type="stmt"/>
+      <line num="7" count="1" type="stmt"/>
+      <line num="8" count="6" type="stmt"/>
+      <line num="9" count="6" type="cond" truecount="2" falsecount="0"/>
+      <line num="12" count="1" type="stmt"/>
+      <line num="13" count="10" type="stmt"/>
+      <line num="14" count="10" type="cond" truecount="4" falsecount="0"/>
+      <line num="17" count="1" type="stmt"/>
+      <line num="18" count="6" type="stmt"/>
+      <line num="19" count="6" type="cond" truecount="2" falsecount="0"/>
+      <line num="23" count="4" type="stmt"/>
+      <line num="24" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="25" count="2" type="stmt"/>
+      <line num="26" count="2" type="stmt"/>
+      <line num="27" count="2" type="stmt"/>
+      <line num="28" count="2" type="stmt"/>
+      <line num="32" count="10" type="cond" truecount="2" falsecount="0"/>
+      <line num="33" count="10" type="stmt"/>
+      <line num="35" count="10" type="cond" truecount="2" falsecount="0"/>
+      <line num="36" count="6" type="stmt"/>
+      <line num="37" count="6" type="cond" truecount="2" falsecount="0"/>
+      <line num="38" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="39" count="4" type="stmt"/>
+      <line num="41" count="2" type="cond" truecount="2" falsecount="0"/>
+      <line num="42" count="1" type="stmt"/>
+      <line num="44" count="1" type="cond" truecount="1" falsecount="1"/>
+      <line num="45" count="1" type="stmt"/>
+      <line num="49" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="50" count="3" type="cond" truecount="2" falsecount="0"/>
+      <line num="51" count="3" type="cond" truecount="2" falsecount="0"/>
+      <line num="52" count="1" type="stmt"/>
+      <line num="54" count="2" type="cond" truecount="2" falsecount="0"/>
+      <line num="55" count="1" type="stmt"/>
+      <line num="57" count="1" type="cond" truecount="1" falsecount="1"/>
+      <line num="58" count="1" type="stmt"/>
+      <line num="62" count="1" type="stmt"/>
+    </file>
+    <file name="expense-prefill.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/expense-prefill.ts">
+      <metrics statements="58" coveredstatements="58" conditionals="24" coveredconditionals="24" methods="22" coveredmethods="22"/>
+      <line num="5" count="2" type="stmt"/>
+      <line num="7" count="2" type="stmt"/>
+      <line num="8" count="303" type="stmt"/>
+      <line num="9" count="303" type="stmt"/>
+      <line num="10" count="303" type="stmt"/>
+      <line num="11" count="494" type="stmt"/>
+      <line num="12" count="494" type="stmt"/>
+      <line num="13" count="494" type="stmt"/>
+      <line num="15" count="303" type="cond" truecount="2" falsecount="0"/>
+      <line num="18" count="96" type="stmt"/>
+      <line num="19" count="296" type="cond" truecount="2" falsecount="0"/>
+      <line num="22" count="2" type="stmt"/>
+      <line num="23" count="7" type="cond" truecount="4" falsecount="0"/>
+      <line num="24" count="15" type="stmt"/>
+      <line num="25" count="15" type="stmt"/>
+      <line num="26" count="5" type="stmt"/>
+      <line num="27" count="5" type="cond" truecount="2" falsecount="0"/>
+      <line num="28" count="4" type="stmt"/>
+      <line num="29" count="4" type="stmt"/>
+      <line num="30" count="8" type="cond" truecount="2" falsecount="0"/>
+      <line num="32" count="4" type="stmt"/>
+      <line num="34" count="5" type="stmt"/>
+      <line num="37" count="2" type="stmt"/>
+      <line num="38" count="315" type="stmt"/>
+      <line num="41" count="2" type="stmt"/>
+      <line num="42" count="94" type="stmt"/>
+      <line num="43" count="94" type="stmt"/>
+      <line num="44" count="117" type="stmt"/>
+      <line num="47" count="2" type="stmt"/>
+      <line num="48" count="7" type="stmt"/>
+      <line num="49" count="7" type="cond" truecount="2" falsecount="0"/>
+      <line num="51" count="19" type="stmt"/>
+      <line num="52" count="6" type="stmt"/>
+      <line num="53" count="19" type="cond" truecount="2" falsecount="0"/>
+      <line num="55" count="6" type="cond" truecount="4" falsecount="0"/>
+      <line num="57" count="3" type="stmt"/>
+      <line num="58" count="373" type="stmt"/>
+      <line num="59" count="373" type="cond" truecount="2" falsecount="0"/>
+      <line num="60" count="88" type="stmt"/>
+      <line num="61" count="275" type="stmt"/>
+      <line num="62" count="88" type="cond" truecount="2" falsecount="0"/>
+      <line num="65" count="1" type="stmt"/>
+      <line num="68" count="2" type="stmt"/>
+      <line num="71" count="2" type="stmt"/>
+      <line num="72" count="2" type="stmt"/>
+      <line num="73" count="2" type="stmt"/>
+      <line num="74" count="2" type="stmt"/>
+      <line num="75" count="2" type="stmt"/>
+      <line num="77" count="2" type="stmt"/>
+      <line num="80" count="2" type="stmt"/>
+      <line num="84" count="6" type="stmt"/>
+      <line num="85" count="2" type="stmt"/>
+      <line num="86" count="2" type="stmt"/>
+      <line num="87" count="7" type="stmt"/>
+      <line num="90" count="2" type="stmt"/>
+      <line num="91" count="2" type="stmt"/>
+      <line num="92" count="6" type="stmt"/>
+      <line num="95" count="2" type="stmt"/>
+    </file>
+    <file name="format-payers.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/format-payers.ts">
+      <metrics statements="6" coveredstatements="6" conditionals="6" coveredconditionals="6" methods="1" coveredmethods="1"/>
+      <line num="6" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="7" count="3" type="cond" truecount="2" falsecount="0"/>
+      <line num="8" count="1" type="stmt"/>
+      <line num="10" count="2" type="cond" truecount="2" falsecount="0"/>
+      <line num="11" count="1" type="stmt"/>
+      <line num="13" count="1" type="stmt"/>
+    </file>
+    <file name="money.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/money.ts">
+      <metrics statements="55" coveredstatements="55" conditionals="48" coveredconditionals="40" methods="9" coveredmethods="9"/>
+      <line num="6" count="20" type="stmt"/>
+      <line num="7" count="20" type="stmt"/>
+      <line num="8" count="20" type="stmt"/>
+      <line num="9" count="20" type="stmt"/>
+      <line num="10" count="89" type="cond" truecount="4" falsecount="0"/>
+      <line num="11" count="61" type="cond" truecount="2" falsecount="0"/>
+      <line num="12" count="21" type="cond" truecount="2" falsecount="0"/>
+      <line num="13" count="19" type="stmt"/>
+      <line num="15" count="59" type="stmt"/>
+      <line num="16" count="59" type="stmt"/>
+      <line num="18" count="28" type="cond" truecount="4" falsecount="0"/>
+      <line num="19" count="14" type="stmt"/>
+      <line num="20" count="14" type="stmt"/>
+      <line num="23" count="20" type="stmt"/>
+      <line num="28" count="4" type="stmt"/>
+      <line num="29" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="30" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="31" count="4" type="stmt"/>
+      <line num="32" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="33" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="34" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="35" count="4" type="cond" truecount="2" falsecount="0"/>
+      <line num="36" count="4" type="cond" truecount="3" falsecount="1"/>
+      <line num="37" count="4" type="stmt"/>
+      <line num="42" count="16" type="stmt"/>
+      <line num="43" count="16" type="cond" truecount="2" falsecount="0"/>
+      <line num="44" count="15" type="stmt"/>
+      <line num="45" count="15" type="stmt"/>
+      <line num="46" count="15" type="cond" truecount="2" falsecount="0"/>
+      <line num="47" count="2" type="stmt"/>
+      <line num="55" count="5" type="stmt"/>
+      <line num="56" count="5" type="cond" truecount="2" falsecount="0"/>
+      <line num="57" count="4" type="stmt"/>
+      <line num="58" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="59" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="60" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="61" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="62" count="4" type="stmt"/>
+      <line num="67" count="2" type="stmt"/>
+      <line num="72" count="57" type="stmt"/>
+      <line num="73" count="57" type="cond" truecount="2" falsecount="0"/>
+      <line num="74" count="12" type="stmt"/>
+      <line num="75" count="12" type="stmt"/>
+      <line num="76" count="12" type="stmt"/>
+      <line num="84" count="45" type="stmt"/>
+      <line num="85" count="45" type="stmt"/>
+      <line num="86" count="45" type="stmt"/>
+      <line num="87" count="45" type="stmt"/>
+      <line num="88" count="45" type="stmt"/>
+      <line num="91" count="4" type="stmt"/>
+      <line num="92" count="2" type="cond" truecount="1" falsecount="1"/>
+      <line num="93" count="2" type="stmt"/>
+      <line num="94" count="2" type="stmt"/>
+      <line num="98" count="4" type="stmt"/>
+      <line num="99" count="8" type="cond" truecount="2" falsecount="0"/>
+    </file>
+    <file name="query-client.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/query-client.ts">
+      <metrics statements="1" coveredstatements="1" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      <line num="3" count="1" type="stmt"/>
+    </file>
+    <file name="session.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/session.ts">
+      <metrics statements="8" coveredstatements="8" conditionals="6" coveredconditionals="6" methods="2" coveredmethods="2"/>
+      <line num="6" count="8" type="stmt"/>
+      <line num="10" count="4" type="stmt"/>
+      <line num="11" count="4" type="stmt"/>
+      <line num="13" count="3" type="cond" truecount="4" falsecount="0"/>
+      <line num="14" count="1" type="stmt"/>
+      <line num="16" count="2" type="cond" truecount="2" falsecount="0"/>
+      <line num="17" count="1" type="stmt"/>
+      <line num="19" count="1" type="stmt"/>
+    </file>
+    <file name="split-validation.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/split-validation.ts">
+      <metrics statements="9" coveredstatements="8" conditionals="16" coveredconditionals="13" methods="5" coveredmethods="5"/>
+      <line num="10" count="21" type="cond" truecount="2" falsecount="0"/>
+      <line num="11" count="20" type="cond" truecount="4" falsecount="0"/>
+      <line num="12" count="7" type="cond" truecount="2" falsecount="0"/>
+      <line num="13" count="7" type="cond" truecount="1" falsecount="1"/>
+      <line num="14" count="3" type="stmt"/>
+      <line num="16" count="4" type="cond" truecount="1" falsecount="1"/>
+      <line num="17" count="10" type="cond" truecount="1" falsecount="1"/>
+      <line num="19" count="0" type="stmt"/>
+      <line num="26" count="43" type="cond" truecount="2" falsecount="0"/>
+    </file>
+    <file name="split.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/split.ts">
+      <metrics statements="23" coveredstatements="23" conditionals="12" coveredconditionals="12" methods="11" coveredmethods="11"/>
+      <line num="17" count="14" type="cond" truecount="2" falsecount="0"/>
+      <line num="19" count="13" type="stmt"/>
+      <line num="20" count="13" type="stmt"/>
+      <line num="21" count="13" type="stmt"/>
+      <line num="22" count="13" type="stmt"/>
+      <line num="23" count="13" type="cond" truecount="2" falsecount="0"/>
+      <line num="25" count="13" type="stmt"/>
+      <line num="26" count="40" type="cond" truecount="2" falsecount="0"/>
+      <line num="39" count="102" type="stmt"/>
+      <line num="40" count="102" type="cond" truecount="2" falsecount="0"/>
+      <line num="42" count="314" type="stmt"/>
+      <line num="43" count="101" type="cond" truecount="2" falsecount="0"/>
+      <line num="45" count="100" type="stmt"/>
+      <line num="46" count="311" type="stmt"/>
+      <line num="47" count="311" type="stmt"/>
+      <line num="48" count="311" type="stmt"/>
+      <line num="50" count="100" type="stmt"/>
+      <line num="51" count="311" type="stmt"/>
+      <line num="52" count="315" type="stmt"/>
+      <line num="54" count="100" type="stmt"/>
+      <line num="55" count="125" type="stmt"/>
+      <line num="58" count="100" type="stmt"/>
+      <line num="63" count="12" type="cond" truecount="2" falsecount="0"/>
+    </file>
+    <file name="suggestions.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/suggestions.ts">
+      <metrics statements="3" coveredstatements="3" conditionals="4" coveredconditionals="4" methods="2" coveredmethods="2"/>
+      <line num="10" count="5" type="cond" truecount="2" falsecount="0"/>
+      <line num="11" count="4" type="stmt"/>
+      <line num="12" count="8" type="cond" truecount="2" falsecount="0"/>
+    </file>
+    <file name="user.utils.ts" path="/Users/amanshabbas/personalLearnings/DeveloperGarage/spendwise/apps/mobile/src/lib/user.utils.ts">
+      <metrics statements="3" coveredstatements="3" conditionals="2" coveredconditionals="2" methods="2" coveredmethods="2"/>
+      <line num="1" count="1" type="stmt"/>
+      <line num="2" count="2" type="stmt"/>
+      <line num="3" count="6" type="cond" truecount="2" falsecount="0"/>
+    </file>
+  </project>
+</coverage>

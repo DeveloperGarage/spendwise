@@ -54,6 +54,8 @@
     "web": "expo start --web",
     "web:mock": "EXPO_PUBLIC_USE_MOCKS=true expo start --web",
     "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "lint": "expo lint"
   },
   "private": true,
