@@ -52,10 +52,8 @@ export function shareWeightsFromAmounts(amounts: number[]): number[] | null {
   const g = gcdMany(positive);
   const exact = amounts.map(a => (a > 0 ? a / g : 0));
 
-  // 1. Exact GCD result, only if it's small and round-trips
   if (Math.max(...exact) <= MAX_SHARE && roundTrips(exact, amounts)) return exact;
 
-  // 2. Approximate search for rounding noise (the equal-split case)
   for (let possibleNumberOfShares = positive.length; possibleNumberOfShares <= MAX_SHARE; possibleNumberOfShares++) {
     const s = amounts.map(a => Math.round((a * possibleNumberOfShares) / total));
     if (s.reduce((a, b) => a + b, 0) !== possibleNumberOfShares) continue;
@@ -64,10 +62,9 @@ export function shareWeightsFromAmounts(amounts: number[]): number[] | null {
     if (roundTrips(reduced, amounts)) return reduced;
   }
 
-  return null; // caller falls back to exact mode with the message
+  return null;
 }
 
-/** Build funding editor seed from GET expense detail funding lines. */
 export function fundingInitialFromDetail(
   fundingLines: ExpenseDetail['fundingLines'],
 ): ExpenseFundingInitial {
@@ -80,7 +77,6 @@ export function fundingInitialFromDetail(
   return { selected, amounts };
 }
 
-/** Build split editor seed from GET expense detail and full group roster ids. */
 export function splitInitialFromDetail(
   detail: ExpenseDetail,
   rosterMemberIds: string[],
@@ -96,6 +92,5 @@ export function splitInitialFromDetail(
     amounts[line.memberId] = line.amount;
   });
 
-  // Mode-specific inputs are derived by the editor when that mode is shown.
   return { mode: detail.splitMode as SplitMode, selected, amounts };
 }
