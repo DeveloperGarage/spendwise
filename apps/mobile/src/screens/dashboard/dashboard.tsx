@@ -5,6 +5,7 @@ import { Redirect, useRouter, type Href } from 'expo-router';
 
 import { Button } from '@/components/button';
 import { BRAND_GRADIENT } from '@/components/logo-badge';
+import { StyleSkeleton } from '@/components/skeleton/style-skeleton';
 import { useTheme } from '@/hooks/use-theme';
 import {formatPaise, signedFormatPaise} from '@/lib/money';
 import { useMe } from '@/lib/session';
@@ -65,17 +66,21 @@ export function DashboardScreen() {
       <ScreenContainer>
         <ScrollView
           showsVerticalScrollIndicator={false}>
-          {loading && (
+          {/* {loading && (
             <View style={styles.loading}>
               <ActivityIndicator color={theme.primary}/>
             </View>
-          )}
+          )} */}
           <PageHeader>
             <View style={styles.headerText}>
               <Text style={styles.greeting}>{greeting}</Text>
-              <Text style={styles.name}>{dashboardData?.user.displayName}</Text>
+              {loading ? (
+                <StyleSkeleton style={styles.name} accessible accessibilityLabel="Loading name" accessibilityState={{busy: true}} />
+              ) : (
+                <Text style={styles.name}>{dashboardData?.user.displayName}</Text>
+              )}
             </View>
-            <View style={styles.avatar}/>
+            {loading ? <StyleSkeleton style={styles.avatar}/> : <View style={styles.avatar}/>}
           </PageHeader>
 
           <LinearGradient
@@ -99,7 +104,7 @@ export function DashboardScreen() {
             </View>
           </LinearGradient>
 
-          <ShowGroups groups={dashboardData?.groups ?? []} onSeeAll={onSeeAll}/>
+          <ShowGroups groups={dashboardData?.groups ?? []} onSeeAll={onSeeAll} isLoading={loading}/>
         </ScrollView>
 
         <View>

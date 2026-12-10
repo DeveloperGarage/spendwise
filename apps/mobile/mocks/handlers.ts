@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 
 import {Me, request} from '@/lib/api/clients';
 import {
@@ -150,7 +150,8 @@ export const handlers = [
     });
   }),
 
-  http.get(`${API_URL}/dashboard`, () => {
+  http.get(`${API_URL}/dashboard`, async () => {
+    await delay(500); // Simulate network delay
     return HttpResponse.json({
       user: { id: 'mock-user-1', displayName: 'Mock User' },
       summary: { currency: 'INR', net: 1560, owed: 2210, owe: 650 },

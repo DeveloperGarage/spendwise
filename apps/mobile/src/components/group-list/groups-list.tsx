@@ -5,13 +5,17 @@ import {useMemo} from "react";
 import { createStyles } from "./gropus-list.styles";
 import {Groups} from "@/domain/models/group";
 import {Href, router} from "expo-router";
+import {GroupsListSkeleton} from "./groups-list.skeleton";
 
 const onOpenGroup = (id: string) => router.push(`/view-group/${id}` as Href);
-export function GroupsList({groups, limit}: Readonly<{ groups: Groups, limit: number }>) {
+export function GroupsList({groups, limit, isLoading = false}: Readonly<{ groups: Groups, limit: number, isLoading?: boolean }>) {
   const theme = useTheme();
   const styles = useMemo(() =>
     createStyles(theme), [theme]);
 
+  if (isLoading) {
+    return <GroupsListSkeleton />;
+  }
 
   return (
     <View style={styles.groupList}>
