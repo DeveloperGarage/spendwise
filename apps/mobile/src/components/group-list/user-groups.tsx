@@ -17,7 +17,7 @@ export function ShowGroups ({groups, onSeeAll, isLoading}: Readonly<GroupListPro
         <Text style={styles.groupsTitle}>Your groups</Text>
         <TextButton onPress={onSeeAll} text="See all"/>
       </View>
-      <GroupsList groups={groups } limit={4} isLoading={isLoading} />
+      <GroupsList groups={groups } limit={4}/>
     </>
   )
 }

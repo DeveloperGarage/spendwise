@@ -6,10 +6,12 @@ import { createStyles } from "./gropus-list.styles";
 import {Groups} from "@/domain/models/group";
 import {Href, router} from "expo-router";
 import {GroupsListSkeleton} from "./groups-list.skeleton";
+import { useSkeletonLoading } from "../skeleton/skeleton-boundary";
 
 const onOpenGroup = (id: string) => router.push(`/view-group/${id}` as Href);
-export function GroupsList({groups, limit, isLoading = false}: Readonly<{ groups: Groups, limit: number, isLoading?: boolean }>) {
+export function GroupsList({groups, limit}: Readonly<{ groups: Groups, limit: number }>) {
   const theme = useTheme();
+  const isLoading = useSkeletonLoading();
   const styles = useMemo(() =>
     createStyles(theme), [theme]);
 

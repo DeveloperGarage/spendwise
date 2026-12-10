@@ -11,9 +11,10 @@ import {formatPaise, signedFormatPaise} from '@/lib/money';
 import { useMe } from '@/lib/session';
 import { createStyles } from './dashboard.styles';
 import {ShowGroups} from "@/components/group-list";
-import {SafeArea, PageHeader, ScreenContainer} from "@/custom-elements";
+import {SafeArea, PageHeader, ScreenContainer, DataText} from "@/custom-elements";
 import {loadDashBoardData} from "@/lib/api/dashboard";
 import {Dashboard} from "@/domain/models/dashboard";
+import { SkeletonBoundary } from '@/components/skeleton/skeleton-boundary';
 
 export function DashboardScreen() {
   const theme = useTheme();
@@ -72,6 +73,7 @@ export function DashboardScreen() {
             </View>
           )} */}
           <PageHeader>
+            <SkeletonBoundary isLoading={loading}>
             <View style={styles.headerText}>
               <Text style={styles.greeting}>{greeting}</Text>
               {loading ? (
@@ -81,6 +83,7 @@ export function DashboardScreen() {
               )}
             </View>
             {loading ? <StyleSkeleton style={styles.avatar}/> : <View style={styles.avatar}/>}
+            </SkeletonBoundary>
           </PageHeader>
 
           <LinearGradient
@@ -88,23 +91,26 @@ export function DashboardScreen() {
             start={{x: 0, y: 0}}
             end={{x: 1, y: 1}}
             style={styles.balanceCard}>
+              <SkeletonBoundary isLoading={loading}>
             <Text style={styles.balanceLabel}>NET BALANCE</Text>
-            <Text style={styles.balanceValue}>
+            <DataText style={styles.balanceValue}>
               {signedFormatPaise(net)}
-            </Text>
+            </DataText>
             <View style={styles.balanceBreakdown}>
               <View style={styles.balanceColumn}>
                 <Text style={styles.balanceColumnLabel}>You are owed</Text>
-                <Text style={styles.balanceColumnValue}>{formatPaise(dashboardData?.summary.owed ?? 0)}</Text>
+                <DataText style={styles.balanceColumnValue}>{formatPaise(dashboardData?.summary.owed ?? 0)}</DataText>
               </View>
               <View style={styles.balanceColumn}>
                 <Text style={styles.balanceColumnLabel}>You owe</Text>
-                <Text style={styles.balanceColumnValue}>{formatPaise(dashboardData?.summary.owe ?? 0)}</Text>
+                <DataText style={styles.balanceColumnValue}>{formatPaise(dashboardData?.summary.owe ?? 0)}</DataText>
               </View>
             </View>
+          </SkeletonBoundary>
           </LinearGradient>
-
-          <ShowGroups groups={dashboardData?.groups ?? []} onSeeAll={onSeeAll} isLoading={loading}/>
+          <SkeletonBoundary isLoading={loading}>
+            <ShowGroups groups={dashboardData?.groups ?? []} onSeeAll={onSeeAll}/>
+          </SkeletonBoundary>
         </ScrollView>
 
         <View>

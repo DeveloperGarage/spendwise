@@ -34,7 +34,8 @@ export function StyleSkeleton({style, ...viewProps}: Readonly<StyleSkeletonProps
         marginLeft: source.marginLeft,
         marginStart: source.marginStart,
         marginEnd: source.marginEnd,
-        backgroundColor: theme.backgroundSelected,
+        backgroundColor: source.color ?? theme.backgroundSelected,
+        opacity: source.color == null ? 1 : 0.16,
       }}
     />
   );
