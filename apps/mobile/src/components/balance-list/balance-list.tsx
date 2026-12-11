@@ -6,6 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatPaise } from '@/lib/money';
 import { suggestionsInvolving } from '@/lib/suggestions';
 import { createStyles } from './balance-list.styles';
+import { BalanceListSkeleton } from './balance-list.skeleton';
 
 type BalanceListProps = Readonly<{
   balances: GroupBalances | null;
@@ -38,7 +39,7 @@ export function BalanceList({
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   if (loading) {
-    return <Text style={styles.loading}>Loading balances…</Text>;
+    return <BalanceListSkeleton />;
   }
   if (error) {
     return <Text style={styles.error}>{error}</Text>;

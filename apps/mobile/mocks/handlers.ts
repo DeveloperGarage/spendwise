@@ -76,7 +76,8 @@ export const handlers = [
     return HttpResponse.json(group);
   }),
 
-  http.get(`${API_URL}/groups/:groupId/expenses`, ({ params }) => {
+  http.get(`${API_URL}/groups/:groupId/expenses`, async ({ params }) => {
+    await delay(2000); // Simulate network delay
     const groupId = Array.isArray(params.groupId) ? params.groupId[0] : params.groupId;
     return HttpResponse.json(expensesFactory({ groupId }));
   }),
@@ -102,7 +103,8 @@ export const handlers = [
     return HttpResponse.json({ members: membersFactory({ groupId }) });
   }),
 
-  http.get(`${API_URL}/groups/:groupId/activity`, () => {
+  http.get(`${API_URL}/groups/:groupId/activity`, async () => {
+    await delay(2000); // Simulate network delay
     return HttpResponse.json({
       activities: [
         {
@@ -128,15 +130,18 @@ export const handlers = [
     });
   }),
 
-  http.get(`${API_URL}/groups/:groupId/categories`, () => {
+  http.get(`${API_URL}/groups/:groupId/categories`, async () => {
+    await delay(2000); // Simulate network delay
     return HttpResponse.json(categoriesFactory());
   }),
 
-  http.get(`${API_URL}/groups/:groupId/summary`, () => {
+  http.get(`${API_URL}/groups/:groupId/summary`, async () => {
+    await delay(2000); // Simulate network delay
     return HttpResponse.json(summaryFactory());
   }),
 
-  http.get(`${API_URL}/groups/:groupId/balances`, () => {
+  http.get(`${API_URL}/groups/:groupId/balances`, async () => {
+    await delay(2000); // Simulate network delay
     return HttpResponse.json({
       members: [
         { id: 'mock-user-1', displayName: 'Mock User', balance: 80000 },

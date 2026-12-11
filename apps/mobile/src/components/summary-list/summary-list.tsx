@@ -5,6 +5,7 @@ import { GroupSummary } from '@/domain/models/summary';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPaise } from '@/lib/money';
 import { createStyles } from './summary-list.styles';
+import { SummaryListSkeleton } from './summary-list.skeleton';
 
 type SummaryListProps = Readonly<{
   summary: GroupSummary | null;
@@ -17,7 +18,7 @@ export function SummaryList({ summary, loading, error }: SummaryListProps) {
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   if (loading) {
-    return <Text style={styles.loading}>Loading summary…</Text>;
+    return <SummaryListSkeleton />;
   }
   if (error) {
     return <Text style={styles.error}>{error}</Text>;

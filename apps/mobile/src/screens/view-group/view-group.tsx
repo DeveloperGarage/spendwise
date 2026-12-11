@@ -10,6 +10,7 @@ import { ActivityList } from '@/components/activity-list';
 import { BalanceList } from '@/components/balance-list';
 import { SummaryList } from '@/components/summary-list';
 import { ExpenseList } from '@/components/expense-list';
+import { SkeletonBoundary } from '@/components/skeleton/skeleton-boundary';
 import { BRAND_GRADIENT } from '@/components/logo-badge';
 import { useTheme } from '@/hooks/use-theme';
 import { createStyles } from '@/screens/view-group/view-group.styles';
@@ -42,6 +43,7 @@ export function ViewGroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [group, setGroup] = useState<Group | null>(null);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expensesLoading, setExpensesLoading] = useState(Boolean(id));
   const [balances, setBalances] = useState<GroupBalances | null>(null);
   const [balancesLoading, setBalancesLoading] = useState(false);
   const [balancesError, setBalancesError] = useState<string | null>(null);
@@ -82,7 +84,11 @@ export function ViewGroupScreen() {
   const refreshGroup = useCallback(() => {
     if (!id) return;
     getGroupById(id).then(setGroup).catch(console.error);
-    getExpensesForGroup(id).then((data) => setExpenses(data.expenses)).catch(console.error);
+    setExpensesLoading(true);
+    getExpensesForGroup(id)
+      .then((data) => setExpenses(data.expenses))
+      .catch(console.error)
+      .finally(() => setExpensesLoading(false));
   }, [id]);
 
   useFocusEffect(
@@ -239,7 +245,11 @@ export function ViewGroupScreen() {
             })}
           </View>
 
-          {tab === 'expenses' && <ExpenseList expenses={expenses} onOpenExpense={onOpenExpense} />}
+          {tab === 'expenses' && (
+            <SkeletonBoundary isLoading={expensesLoading}>
+              <ExpenseList expenses={expenses} onOpenExpense={onOpenExpense} />
+            </SkeletonBoundary>
+          )}
           {tab === 'balances' && (
             <BalanceList
               balances={balances}

@@ -5,7 +5,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatPaise } from '@/lib/money';
 import { formatPayersLine } from '@/lib/format-payers';
 import { Expense } from '@/domain/models/expense';
+import { useSkeletonLoading } from '@/components/skeleton/skeleton-boundary';
 import { createStyles } from './expense-list.styles';
+import { ExpenseListSkeleton } from './expense-list.skeleton';
 
 type ExpenseListProps = Readonly<{
   expenses: Expense[];
@@ -21,6 +23,11 @@ function relation(effect: string | undefined) {
 export function ExpenseList({ expenses, onOpenExpense }: ExpenseListProps) {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const isLoading = useSkeletonLoading();
+
+  if (isLoading) {
+    return <ExpenseListSkeleton />;
+  }
 
   if (!Array.isArray(expenses) || expenses.length === 0) {
     return <Text style={styles.empty}>No expenses yet.</Text>;

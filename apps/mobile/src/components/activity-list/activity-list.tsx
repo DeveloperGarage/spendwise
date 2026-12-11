@@ -5,6 +5,7 @@ import { ActivityItem } from '@/domain/models/activity';
 import { useTheme } from '@/hooks/use-theme';
 import { describeActivityLine, formatActivityAt } from '@/lib/activity-line';
 import { createStyles } from './activity-list.styles';
+import { ActivityListSkeleton } from './activity-list.skeleton';
 
 type ActivityListProps = Readonly<{
   activities: ActivityItem[] | null;
@@ -17,7 +18,7 @@ export function ActivityList({ activities, loading, error }: ActivityListProps) 
   const styles = useMemo(() => createStyles(theme), [theme]);
 
   if (loading) {
-    return <Text style={styles.loading}>Loading activity…</Text>;
+    return <ActivityListSkeleton />;
   }
   if (error) {
     return <Text style={styles.error}>{error}</Text>;
