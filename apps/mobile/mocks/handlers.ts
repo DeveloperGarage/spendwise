@@ -66,11 +66,13 @@ export const handlers = [
     return HttpResponse.json(session.user);
   }),
 
-  http.get(`${API_URL}/groups/:userId`, ({ params }) => {
+  http.get(`${API_URL}/groups`, ({ params }) => {
     return HttpResponse.json(groupsFactory({ userId: params.userId }, 10));
   }),
 
-  http.get(`${API_URL}/groups/:groupId`, ({ params }) => {
+  http.get(`${API_URL}/groups/:groupId`, async ({ params }) => {
+    console.log('Fetching group with ID:', params.groupId);
+    await delay(2000); // Simulate network delay
     const groupId = Array.isArray(params.groupId) ? params.groupId[0] : params.groupId;
     const group = (groupsFactory({ userId: 'mock-user-1', id: groupId, name: groupId.split('-').join(' ') }, 1)[0]);
     return HttpResponse.json(group);

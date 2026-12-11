@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 
-import { PageHeader, SafeArea, ScreenContainer } from '@/custom-elements';
+import { DataText, PageHeader, SafeArea, ScreenContainer } from '@/custom-elements';
 import { Button } from '@/components/button';
 import { TextButton } from '@/components/text-button';
 import { ActivityList } from '@/components/activity-list';
@@ -42,6 +42,7 @@ export function ViewGroupScreen() {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [group, setGroup] = useState<Group | null>(null);
+  const [groupLoading, setGroupLoading] = useState(Boolean(id));
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [expensesLoading, setExpensesLoading] = useState(Boolean(id));
   const [balances, setBalances] = useState<GroupBalances | null>(null);
@@ -83,7 +84,11 @@ export function ViewGroupScreen() {
 
   const refreshGroup = useCallback(() => {
     if (!id) return;
-    getGroupById(id).then(setGroup).catch(console.error);
+    setGroupLoading(true);
+    getGroupById(id)
+      .then(setGroup)
+      .catch(console.error)
+      .finally(() => setGroupLoading(false));
     setExpensesLoading(true);
     getExpensesForGroup(id)
       .then((data) => setExpenses(data.expenses))
@@ -193,7 +198,11 @@ export function ViewGroupScreen() {
             accessibilityLabel="Go back"
             style={styles.headerLeft}>
             <Text style={styles.backChevron}>‹</Text>
-            <Text style={styles.headerTitle}>{name}</Text>
+            <SkeletonBoundary isLoading={groupLoading}>
+              <DataText style={styles.headerTitle} loadingAccessibilityLabel="Loading group name">
+                {name}
+              </DataText>
+            </SkeletonBoundary>
           </Pressable>
           <TextButton
             onPress={() => router.push({ pathname: '/add-members', params: { groupId: id } })}
@@ -211,15 +220,20 @@ export function ViewGroupScreen() {
             end={{ x: 1, y: 1 }}
             style={styles.banner}>
             <View>
-              <Text style={styles.bannerLabel}>{owed ? 'You are owed' : 'You owe'}</Text>
-              <Text
-                style={[
-                  styles.bannerValue,
-                  balance > 0 && styles.bannerPositive,
-                  balance < 0 && styles.bannerNegative,
-                ]}>
-                {formatPaise(Math.abs(balance))}
-              </Text>
+              <SkeletonBoundary isLoading={groupLoading}>
+                <DataText style={styles.bannerLabel} loadingAccessibilityLabel="Loading balance status">
+                  {owed ? 'You are owed' : 'You owe'}
+                </DataText>
+                <DataText
+                  style={[
+                    styles.bannerValue,
+                    balance > 0 && styles.bannerPositive,
+                    balance < 0 && styles.bannerNegative,
+                  ]}
+                  loadingAccessibilityLabel="Loading balance amount">
+                  {formatPaise(Math.abs(balance))}
+                </DataText>
+              </SkeletonBoundary>
             </View>
             <Pressable
               onPress={() => openSettleUp(mySuggestion)}

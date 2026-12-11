@@ -5,6 +5,7 @@ import {ActivityList} from '@/components/activity-list';
 import {BalanceList} from '@/components/balance-list';
 import {SummaryList} from '@/components/summary-list';
 import type {GetExpense} from '@/domain/models/expense';
+import type {Group} from '@/domain/models/group';
 import {getExpensesForGroup, getGroupById} from '@/lib/api/groups';
 import {ViewGroupScreen} from './view-group';
 
@@ -65,6 +66,33 @@ describe('ViewGroupScreen expenses loading', () => {
     });
 
     expect(screen.getByText('Expenses ready')).toBeTruthy();
+  });
+
+  it('shows group title and balance placeholders until group data arrives', async () => {
+    let resolveGroup!: (value: Group) => void;
+    jest.mocked(getGroupById).mockReturnValue(new Promise((resolve) => {
+      resolveGroup = resolve;
+    }));
+    jest.mocked(getExpensesForGroup).mockResolvedValue({expenses: [], nextCursor: null});
+
+    await render(<ViewGroupScreen />);
+
+    expect(screen.getByLabelText('Loading group name')).toBeTruthy();
+    expect(screen.getByLabelText('Loading balance status')).toBeTruthy();
+    expect(screen.getByLabelText('Loading balance amount')).toBeTruthy();
+
+    await act(async () => {
+      resolveGroup({
+        id: 'group-1', name: 'Friends', userId: 'user-1', currency: 'INR', balance: 100,
+        members: [],
+      });
+    });
+
+    expect(screen.queryByLabelText('Loading group name')).toBeNull();
+    expect(screen.queryByLabelText('Loading balance status')).toBeNull();
+    expect(screen.queryByLabelText('Loading balance amount')).toBeNull();
+    expect(screen.getByText('Friends')).toBeTruthy();
+    expect(screen.getByText('You are owed')).toBeTruthy();
   });
 });
 
